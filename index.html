@@ -360,7 +360,7 @@
     font-weight: 800;
     cursor: pointer;
   }
-  /* 선택적 취침 딤 오버레이 (?dim=1 + 퇴근 후/주말에만) */
+  /* 취침 딤 오버레이 (기본 켜짐, 퇴근 후/주말에만 · ?dim=0으로 끔) */
   .dim-overlay {
     position: fixed;
     inset: 0;
@@ -482,10 +482,10 @@
   const params = new URLSearchParams(location.search);
   const calApi = params.get('api');
   const calToken = params.get('token') || '';
-  const dimMode = params.get('dim') === '1';
+  const dimMode = params.get('dim') !== '0';   // 기본 ON, ?dim=0으로 끔
   const offMin = (() => {
     const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(params.get('off') || '');
-    return m ? Number(m[1]) * 60 + Number(m[2]) : 18 * 60;
+    return m ? Number(m[1]) * 60 + Number(m[2]) : 19 * 60;
   })();
 
   function isWeekend(now) { const d = now.getDay(); return d === 0 || d === 6; }
@@ -498,7 +498,7 @@
     renderOffChip(now);
   }
 
-  /* ── 퇴근 카운트다운 (?off=HH:MM, 기본 18:00) ── */
+  /* ── 퇴근 카운트다운 (?off=HH:MM, 기본 19:00) ── */
   function renderOffChip(now) {
     const chip = document.getElementById('offChip');
     const cur = now.getHours() * 60 + now.getMinutes();
