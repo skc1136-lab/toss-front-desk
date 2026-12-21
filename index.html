@@ -204,6 +204,36 @@
     color: #e2e8f0;
   }
   .todo.done { opacity: 0.45; text-decoration: line-through; }
+  /* 캘린더 일정 (읽기 전용) */
+  .cal-head {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(186,230,253,0.9);
+    letter-spacing: 0.2px;
+  }
+  .todo.cal {
+    cursor: default;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .cal-when {
+    flex-shrink: 0;
+    color: #fde68a;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .todo.cal-note {
+    cursor: default;
+    color: rgba(226,232,240,0.72);
+    font-size: 14px;
+  }
+  .todo.cal-note.warn { color: rgba(252,165,165,0.9); }
   /* 무음 알람 오버레이 */
   .alarm {
     position: fixed;
@@ -287,7 +317,7 @@
     <div class="card bot-card" style="justify-content:center; gap:6px;">
       <div style="color:#4ade80;">● 무음 모드 고정</div>
       <div class="sub" style="font-size:14px;">🔇 볼륨 0% · 화면 알람</div>
-      <div class="sub" style="font-size:14px;">✨ 우주곰돌이</div>
+      <div class="sub" id="statusThird" style="font-size:14px;">✨ 우주곰돌이</div>
     </div>
   </div>
 </div>
@@ -337,6 +367,77 @@
     box.innerHTML = todos.map((t,i) => `<div class="todo ${t.done?'done':''}" onclick="toggleTodo(${i})">${t.done?'☑':'☐'} ${t.text}</div>`).join('');
   }
   function toggleTodo(i) { todos[i].done = !todos[i].done; renderTodos(); }
+
+  /* 캘린더: URL의 ?api=<웹앱URL>&token=<비밀번호>로 읽기 전용 일정 표시 (저장 안 함) */
+  const params = new URLSearchParams(location.search);
+  const calApi = params.get('api');
+  const calToken = params.get('token') || '';
+
+  function calUrl() {
+    const sep = calApi.includes('?') ? '&' : '?';
+    return calApi + sep + 'token=' + encodeURIComponent(calToken);
+  }
+
+  function calNote(text, extraCls) {
+    const row = document.createElement('div');
+    row.className = 'todo cal-note' + (extraCls ? ' ' + extraCls : '');
+    row.textContent = text;
+    return row;
+  }
+
+  function renderCalendarEvents(events) {
+    const box = document.getElementById('todoBox');
+    box.textContent = '';
+    if (!events.length) {
+      box.appendChild(calNote('📅 오늘·내일 일정 없음'));
+      return;
+    }
+    const head = document.createElement('div');
+    head.className = 'cal-head';
+    head.textContent = '📅 다가오는 일정';
+    box.appendChild(head);
+    events.slice(0, 4).forEach(ev => {
+      const row = document.createElement('div');
+      row.className = 'todo cal';
+      const timeTxt = ev.allDay ? '종일' : (ev.time != null ? String(ev.time) : '');
+      const when = [ev.day, timeTxt].filter(Boolean).join(' ');
+      if (when) {
+        const w = document.createElement('span');
+        w.className = 'cal-when';
+        w.textContent = when;
+        row.appendChild(w);
+      }
+      const t = document.createElement('span');
+      t.className = 'cal-title';
+      t.textContent = ev.title != null ? String(ev.title) : '';
+      row.appendChild(t);
+      box.appendChild(row);
+    });
+  }
+
+  function renderCalendarError() {
+    const box = document.getElementById('todoBox');
+    box.textContent = '';
+    box.appendChild(calNote('⚠️ 일정 불러오기 실패', 'warn'));
+  }
+
+  async function fetchCalendar() {
+    if (!calApi) return;
+    const ctrl = new AbortController();
+    const kill = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const r = await fetch(calUrl(), { cache: 'no-store', signal: ctrl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (!d || !Array.isArray(d.events)) throw new Error('invalid payload');
+      renderCalendarEvents(d.events);
+      document.getElementById('statusThird').textContent = '📅 캘린더 연동됨';
+    } catch (e) {
+      renderCalendarError();
+    } finally {
+      clearTimeout(kill);
+    }
+  }
 
   function toggleTimer() {
     if (isRunning) { clearInterval(timer); isRunning = false; }
@@ -397,7 +498,14 @@
 
   updateClock();
   renderPomo();
-  renderTodos();
+  if (calApi) {
+    document.getElementById('todoBox').textContent = '';
+    document.getElementById('todoBox').appendChild(calNote('📅 일정 불러오는 중…'));
+    fetchCalendar();
+    setInterval(fetchCalendar, 300000);
+  } else {
+    renderTodos();
+  }
   fetchWeather();
   setInterval(updateClock, 15000);
   setInterval(fetchWeather, 1800000);
