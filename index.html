@@ -60,6 +60,27 @@
     font-weight: 600;
     color: rgba(226,232,240,0.82);
   }
+  .clock-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  .off-chip {
+    flex-shrink: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: rgba(226,232,240,0.78);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 99px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .off-chip.off-done { color: #4ade80; border-color: rgba(74,222,128,0.4); }
+  .off-chip.off-free { color: #fde68a; border-color: rgba(253,230,138,0.35); }
   .weather-top {
     display: flex;
     align-items: center;
@@ -75,6 +96,28 @@
     font-size: 38px;
     line-height: 1;
   }
+  .w-extra {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .chip {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: rgba(226,232,240,0.9);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip.rain { flex-shrink: 0; color: #bae6fd; }
+  .chip.rain.rain-hi { background: rgba(56,189,248,0.2); border-color: rgba(125,211,252,0.45); }
+  .chip.dust { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* 2단: 히어로 사진/캐릭터 */
   .hero {
     flex: 1 1 0;
@@ -126,6 +169,26 @@
     border-radius: 99px;
     cursor: pointer;
   }
+  .photo-cap {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    max-width: calc(100% - 150px);
+    background: rgba(15,23,42,0.68);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 99px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    display: none;
+  }
+  .photo-cap.show { display: block; }
   /* 3단: 포모도로 */
   .pomo {
     padding: 16px 20px;
@@ -229,6 +292,21 @@
     font-size: 13.5px;
     line-height: 1.35;
   }
+  .cal-date {
+    flex-shrink: 0;
+    max-width: 7.5em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    font-weight: 700;
+    color: #bae6fd;
+    background: rgba(186,230,253,0.14);
+    border: 1px solid rgba(186,230,253,0.32);
+    border-radius: 99px;
+    padding: 1px 7px;
+    font-variant-numeric: tabular-nums;
+  }
   .cal-when {
     flex-shrink: 0;
     color: #fde68a;
@@ -282,6 +360,35 @@
     font-weight: 800;
     cursor: pointer;
   }
+  /* 선택적 취침 딤 오버레이 (?dim=1 + 퇴근 후/주말에만) */
+  .dim-overlay {
+    position: fixed;
+    inset: 0;
+    background: #020617;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+    z-index: 998;
+  }
+  .dim-overlay.on { opacity: 0.55; }
+  /* 짧은 화면(가로형 800×600 등) 컴팩트 보정 */
+  @media (max-height: 680px) {
+    .screen { padding: 10px 14px; gap: 9px; }
+    .clock-card, .weather-card { padding: 10px 16px; gap: 3px; }
+    .clock { font-size: 46px; }
+    .temp { font-size: 34px; }
+    .w-icon { font-size: 30px; }
+    .sub { font-size: 14px; }
+    .off-chip, .chip { font-size: 11.5px; }
+    .hero { min-height: 110px; }
+    .pomo { padding: 10px 16px; gap: 7px; }
+    .pomo-time { font-size: 38px; }
+    button.pbtn { padding: 9px 14px; font-size: 15px; }
+    .row-bot { max-height: 27vh; }
+    .bot-card { padding: 9px 14px; gap: 3px; }
+    .cal-head { font-size: 12px; }
+    .todo.cal { font-size: 12.5px; line-height: 1.3; }
+  }
 </style>
 </head>
 <body>
@@ -289,7 +396,10 @@
   <div class="row-top">
     <div class="card clock-card">
       <div class="clock" id="clock">00:00</div>
-      <div class="sub" id="dateLine">--/--(-)</div>
+      <div class="clock-meta">
+        <div class="sub" id="dateLine">--/--(-)</div>
+        <div class="off-chip" id="offChip">🏃 퇴근까지 --:--</div>
+      </div>
     </div>
     <div class="card weather-card">
       <div class="weather-top">
@@ -297,6 +407,10 @@
         <div class="w-icon" id="wIcon">🌤️</div>
       </div>
       <div class="sub" id="wSub">서울 · 최저 -5° / 4°</div>
+      <div class="w-extra">
+        <span class="chip rain" id="wRain">☔ --%</span>
+        <span class="chip dust" id="wDust">🌫️ 미세 -- · 초미세 --</span>
+      </div>
     </div>
   </div>
 
@@ -306,6 +420,7 @@
       <div class="badge" id="speechBadge">🚀 집중 비행 중!</div>
       <div class="badge" id="countBadge">🍅 ×0</div>
     </div>
+    <div class="photo-cap" id="photoCap"></div>
     <button class="photo-btn" onclick="event.stopPropagation(); document.getElementById('photoInput').click();">📸 사진넣기</button>
     <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="loadPhotos(this.files)">
   </div>
@@ -336,6 +451,7 @@
   </div>
 </div>
 
+<div class="dim-overlay" id="dimOverlay"></div>
 <div class="alarm" id="alarmOverlay">
   <div class="alarm-icon">🛸</div>
   <div class="alarm-title" id="alarmTitle">집중 완료!</div>
@@ -345,10 +461,16 @@
 
 <script>
   const DEFAULT_IMG = document.getElementById('heroImg').src;
+  const heroImg = document.getElementById('heroImg');
+  const photoCap = document.getElementById('photoCap');
   let focusMin = 25, breakMin = 5;
   let remaining = focusMin * 60;
   let isBreak = false, isRunning = false, timer = null, doneCount = 0;
-  let loopPhotos = [], loopIdx = 0, loopTimer = null;
+  let loopPhotos = [], loopIdx = 0, loopTimer = null;          // 📸 사진넣기 (local object URLs)
+  let localFailed = new Set();
+  let remotePhotos = [], remoteIdx = 0, remoteTimer = null;    // API 제공 원격 사진
+  let remoteFailed = new Set();
+  let photoSource = 'default';                                  // 'default' | 'remote' | 'local'
   let todos = [
     { text: '오늘 집중 작업 끝내기', done: false },
     { text: '잠깐 눈 쉬고 물 마시기', done: false }
@@ -356,11 +478,49 @@
 
   const pad = n => String(n).padStart(2, '0');
 
+  /* ── URL 옵션 ── */
+  const params = new URLSearchParams(location.search);
+  const calApi = params.get('api');
+  const calToken = params.get('token') || '';
+  const dimMode = params.get('dim') === '1';
+  const offMin = (() => {
+    const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(params.get('off') || '');
+    return m ? Number(m[1]) * 60 + Number(m[2]) : 18 * 60;
+  })();
+
+  function isWeekend(now) { const d = now.getDay(); return d === 0 || d === 6; }
+
   function updateClock() {
     const now = new Date();
     const days = ['일','월','화','수','목','금','토'];
     document.getElementById('clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     document.getElementById('dateLine').textContent = `${now.getMonth()+1}/${now.getDate()}(${days[now.getDay()]})`;
+    renderOffChip(now);
+  }
+
+  /* ── 퇴근 카운트다운 (?off=HH:MM, 기본 18:00) ── */
+  function renderOffChip(now) {
+    const chip = document.getElementById('offChip');
+    const cur = now.getHours() * 60 + now.getMinutes();
+    let txt, cls = '';
+    if (isWeekend(now)) { txt = '🏖️ 주말'; cls = 'off-free'; }
+    else if (cur >= offMin) { txt = '🎉 퇴근!'; cls = 'off-done'; }
+    else {
+      const diff = offMin - cur;
+      const h = Math.floor(diff / 60), m = diff % 60;
+      txt = h > 0 ? `🏃 퇴근까지 ${pad(h)}:${pad(m)}` : `🏃 퇴근까지 ${m}분`;
+    }
+    chip.textContent = txt;
+    chip.className = 'off-chip' + (cls ? ' ' + cls : '');
+    if (dimMode) {
+      document.getElementById('dimOverlay').classList.toggle('on', isWeekend(now) || cur >= offMin);
+    }
+  }
+
+  function countBadgeText() {
+    if (photoSource === 'remote' && remotePhotos.length) return `📸 ${(remoteIdx % remotePhotos.length) + 1}/${remotePhotos.length}`;
+    if (photoSource === 'local' && loopPhotos.length) return `📸 ${(loopIdx % loopPhotos.length) + 1}/${loopPhotos.length}`;
+    return `🍅 ×${doneCount}`;
   }
 
   function renderPomo() {
@@ -373,7 +533,7 @@
     document.getElementById('toggleBtn').textContent = isRunning ? '멈춤' : '시작';
     document.getElementById('modeBtn').textContent = isBreak ? '집중' : '휴식';
     document.getElementById('speechBadge').textContent = isBreak ? '🛸 잠깐 눈 쉬어요!' : '🚀 집중 비행 중!';
-    document.getElementById('countBadge').textContent = loopPhotos.length ? `📸 ${(loopIdx % loopPhotos.length)+1}/${loopPhotos.length}` : `🍅 ×${doneCount}`;
+    document.getElementById('countBadge').textContent = countBadgeText();
   }
 
   function renderTodos() {
@@ -382,11 +542,7 @@
   }
   function toggleTodo(i) { todos[i].done = !todos[i].done; renderTodos(); }
 
-  /* 캘린더: URL의 ?api=<웹앱URL>&token=<비밀번호>로 읽기 전용 일정 표시 (저장 안 함) */
-  const params = new URLSearchParams(location.search);
-  const calApi = params.get('api');
-  const calToken = params.get('token') || '';
-
+  /* ── 캘린더 + 원격 사진: ?api=<웹앱URL>&token=<비밀번호> (읽기 전용, 저장 안 함) ── */
   function calUrl() {
     const sep = calApi.includes('?') ? '&' : '?';
     return calApi + sep + 'token=' + encodeURIComponent(calToken);
@@ -403,18 +559,27 @@
     const box = document.getElementById('todoBox');
     box.textContent = '';
     if (!events.length) {
-      box.appendChild(calNote('📅 오늘·내일 일정 없음'));
+      box.appendChild(calNote('📅 다가오는 7일 일정 없음'));
       return;
     }
     const head = document.createElement('div');
     head.className = 'cal-head';
-    head.textContent = '📅 다가오는 일정';
+    head.textContent = '📅 7일간 일정';
     box.appendChild(head);
     events.slice(0, 4).forEach(ev => {
+      if (!ev || typeof ev !== 'object') ev = { title: ev };
       const row = document.createElement('div');
       row.className = 'todo cal';
+      const dateTxt = ev.dateLabel != null ? String(ev.dateLabel).trim() : '';
+      if (dateTxt) {
+        const d = document.createElement('span');
+        d.className = 'cal-date';
+        d.textContent = dateTxt;
+        row.appendChild(d);
+      }
       const timeTxt = ev.allDay ? '종일' : (ev.time != null ? String(ev.time) : '');
-      const when = [ev.day, timeTxt].filter(Boolean).join(' ');
+      const dayTxt = !dateTxt && ev.day != null ? String(ev.day) : '';
+      const when = [dayTxt, timeTxt].filter(Boolean).join(' ');
       if (when) {
         const w = document.createElement('span');
         w.className = 'cal-when';
@@ -435,6 +600,158 @@
     box.appendChild(calNote('⚠️ 일정 불러오기 실패', 'warn'));
   }
 
+  /* ── 원격 사진 슬라이드쇼 ── */
+  function setCaption(text) {
+    if (text) { photoCap.textContent = text; photoCap.classList.add('show'); }
+    else { photoCap.textContent = ''; photoCap.classList.remove('show'); }
+  }
+
+  function showRemotePhoto(i) {
+    remoteIdx = ((i % remotePhotos.length) + remotePhotos.length) % remotePhotos.length;
+    const p = remotePhotos[remoteIdx];
+    heroImg.dataset.src = 'remote';
+    heroImg.dataset.idx = String(remoteIdx);
+    setCaption(p.caption || '');
+    heroImg.src = p.url;
+    renderPomo();
+  }
+
+  function showLocalPhoto(i) {
+    loopIdx = ((i % loopPhotos.length) + loopPhotos.length) % loopPhotos.length;
+    heroImg.dataset.src = 'local';
+    heroImg.dataset.idx = String(loopIdx);
+    setCaption('');
+    heroImg.src = loopPhotos[loopIdx];
+    renderPomo();
+  }
+
+  function showDefaultPhoto() {
+    heroImg.dataset.src = 'default';
+    heroImg.dataset.idx = '';
+    setCaption('');
+    heroImg.src = DEFAULT_IMG;
+    renderPomo();
+  }
+
+  function stopRemoteTimer() { if (remoteTimer) { clearInterval(remoteTimer); remoteTimer = null; } }
+  function stopLocalTimer() { if (loopTimer) { clearInterval(loopTimer); loopTimer = null; } }
+
+  function fallbackFromRemote() {
+    stopRemoteTimer();
+    if (loopPhotos.length) {
+      const first = loopPhotos.findIndex((_, i) => !localFailed.has(i));
+      if (first >= 0) {
+        photoSource = 'local';
+        showLocalPhoto(first);
+        if (loopPhotos.length > 1 && !loopTimer) loopTimer = setInterval(nextLocalPhoto, 15000);
+        return;
+      }
+    }
+    photoSource = 'default';
+    showDefaultPhoto();
+  }
+
+  function activateRemote() {
+    photoSource = 'remote';
+    stopRemoteTimer();
+    const first = remotePhotos.findIndex((_, i) => !remoteFailed.has(i));
+    if (first < 0) { fallbackFromRemote(); return; }
+    showRemotePhoto(first);
+    if (remotePhotos.length > 1) remoteTimer = setInterval(nextRemotePhoto, 15000);
+  }
+
+  function nextRemotePhoto() {
+    if (photoSource !== 'remote' || remotePhotos.length < 2) return;
+    for (let step = 1; step <= remotePhotos.length; step++) {
+      const i = (remoteIdx + step) % remotePhotos.length;
+      if (!remoteFailed.has(i)) { showRemotePhoto(i); return; }
+    }
+    fallbackFromRemote();
+  }
+
+  function nextLocalPhoto() {
+    if (photoSource !== 'local' || loopPhotos.length < 2) return;
+    for (let step = 1; step <= loopPhotos.length; step++) {
+      const i = (loopIdx + step) % loopPhotos.length;
+      if (!localFailed.has(i)) { showLocalPhoto(i); return; }
+    }
+    stopLocalTimer();
+    photoSource = 'default';
+    showDefaultPhoto();
+  }
+
+  function nextPhoto() {
+    if (photoSource === 'local') nextLocalPhoto();
+    else if (photoSource === 'remote') nextRemotePhoto();
+  }
+
+  heroImg.addEventListener('error', () => {
+    if (heroImg.dataset.src === 'remote' && photoSource === 'remote') {
+      const idx = Number(heroImg.dataset.idx);
+      if (Number.isInteger(idx) && idx >= 0) remoteFailed.add(idx);
+      const next = remotePhotos.findIndex((_, i) => !remoteFailed.has(i));
+      if (next >= 0) showRemotePhoto(next);
+      else fallbackFromRemote();
+    } else if (heroImg.dataset.src === 'local' && photoSource === 'local') {
+      const idx = Number(heroImg.dataset.idx);
+      if (Number.isInteger(idx) && idx >= 0) localFailed.add(idx);
+      const next = loopPhotos.findIndex((_, i) => !localFailed.has(i));
+      if (next >= 0) showLocalPhoto(next);
+      else {
+        stopLocalTimer();
+        photoSource = 'default';
+        showDefaultPhoto();
+      }
+    }
+  });
+
+  function normalizePhotos(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    raw.forEach(item => {
+      let url = '', caption = '';
+      if (typeof item === 'string') url = item;
+      else if (item && typeof item === 'object') {
+        url = item.url != null ? item.url : (item.src != null ? item.src : '');
+        caption = item.caption != null ? item.caption : '';
+      }
+      url = String(url).trim();
+      if (!/^https:\/\//i.test(url)) return;   // 공개 https 이미지 URL만 허용
+      out.push({ url, caption: String(caption).trim().slice(0, 80) });
+    });
+    return out;
+  }
+
+  function startRemotePhotos(rawList) {
+    const list = normalizePhotos(rawList);
+    if (!list.length) {
+      remotePhotos = []; remoteIdx = 0; remoteFailed = new Set();
+      stopRemoteTimer();
+      if (photoSource === 'remote') fallbackFromRemote();
+      renderPomo();
+      return;
+    }
+    const same = list.length === remotePhotos.length &&
+      list.every((p, i) => p.url === remotePhotos[i].url && p.caption === remotePhotos[i].caption);
+    if (same) {
+      if (photoSource === 'default' && remoteFailed.size < list.length) activateRemote();
+      return;
+    }
+    remotePhotos = list; remoteIdx = 0; remoteFailed = new Set();
+    if (photoSource === 'local') return;   // 사용자가 고른 📸 사진이 우선
+    activateRemote();
+  }
+
+  function parsePayload(d) {
+    if (Array.isArray(d)) return { events: d, photos: undefined };
+    if (d && typeof d === 'object') {
+      const events = Array.isArray(d.events) ? d.events : null;
+      const photos = Array.isArray(d.photos) ? d.photos : undefined;
+      return { events, photos };
+    }
+    return { events: null, photos: undefined };
+  }
+
   async function fetchCalendar() {
     if (!calApi) return;
     const ctrl = new AbortController();
@@ -443,8 +760,10 @@
       const r = await fetch(calUrl(), { cache: 'no-store', signal: ctrl.signal });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
-      if (!d || !Array.isArray(d.events)) throw new Error('invalid payload');
-      renderCalendarEvents(d.events);
+      const payload = parsePayload(d);
+      if (payload.events === null && payload.photos === undefined) throw new Error('invalid payload');
+      renderCalendarEvents(payload.events || []);
+      startRemotePhotos(payload.photos !== undefined ? payload.photos : []);
       document.getElementById('statusThird').textContent = '📅 캘린더 연동됨';
     } catch (e) {
       renderCalendarError();
@@ -477,27 +796,21 @@
 
   function loadPhotos(files) {
     if (!files || !files.length) return;
+    stopLocalTimer();
     loopPhotos.forEach(u => URL.revokeObjectURL(u));
     loopPhotos = Array.from(files).map(f => URL.createObjectURL(f));
+    localFailed = new Set();
     loopIdx = 0;
-    document.getElementById('heroImg').src = loopPhotos[0];
-    if (loopTimer) clearInterval(loopTimer);
-    if (loopPhotos.length > 1) {
-      loopTimer = setInterval(nextPhoto, 15000);
-    }
-    renderPomo();
-  }
-  function nextPhoto() {
-    if (loopPhotos.length > 1) {
-      loopIdx = (loopIdx + 1) % loopPhotos.length;
-      document.getElementById('heroImg').src = loopPhotos[loopIdx];
-      renderPomo();
-    }
+    photoSource = 'local';
+    stopRemoteTimer();
+    showLocalPhoto(0);
+    if (loopPhotos.length > 1) loopTimer = setInterval(nextLocalPhoto, 15000);
   }
 
   async function fetchWeather() {
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul');
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
       const cur = Math.round(d.current.temperature_2m);
       const lo = Math.round(d.daily.temperature_2m_min[0]);
@@ -507,7 +820,42 @@
       document.getElementById('wTemp').textContent = `${cur}°`;
       document.getElementById('wIcon').textContent = icon;
       document.getElementById('wSub').textContent = `서울 · 최저 ${lo}° / ${hi}°`;
+      const popArr = d.daily && d.daily.precipitation_probability_max;
+      const popNum = Array.isArray(popArr) && popArr[0] != null ? Number(popArr[0]) : NaN;
+      const rainEl = document.getElementById('wRain');
+      if (Number.isFinite(popNum)) {
+        const pop = Math.round(popNum);
+        rainEl.textContent = `☔ ${pop}%`;
+        rainEl.classList.toggle('rain-hi', pop >= 50);
+      } else {
+        rainEl.textContent = '☔ --%';
+        rainEl.classList.remove('rain-hi');
+      }
     } catch (e) {}
+  }
+
+  /* ── 대기질 (Open-Meteo Air Quality, 서울 중심 좌표) ── */
+  const DUST_LABEL = ['좋음', '보통', '나쁨', '매우나쁨'];
+  const DUST_COLOR = ['#4ade80', '#fde68a', '#fb923c', '#f87171'];
+  const pm10Grade = v => v <= 30 ? 0 : v <= 80 ? 1 : v <= 150 ? 2 : 3;
+  const pm25Grade = v => v <= 15 ? 0 : v <= 35 ? 1 : v <= 75 ? 2 : 3;
+
+  async function fetchAir() {
+    const el = document.getElementById('wDust');
+    try {
+      const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.5665&longitude=126.9780&current=pm10,pm2_5&timezone=Asia%2FSeoul');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      const pm10 = Number(d && d.current && d.current.pm10);
+      const pm25 = Number(d && d.current && d.current.pm2_5);
+      if (!Number.isFinite(pm10) || !Number.isFinite(pm25)) throw new Error('invalid');
+      const g10 = pm10Grade(pm10), g25 = pm25Grade(pm25);
+      el.textContent = `🌫️ 미세 ${DUST_LABEL[g10]} · 초미세 ${DUST_LABEL[g25]}`;
+      el.style.color = DUST_COLOR[Math.max(g10, g25)];
+    } catch (e) {
+      el.removeAttribute('style');
+      el.textContent = '🌫️ 대기질 --';
+    }
   }
 
   updateClock();
@@ -521,8 +869,9 @@
     renderTodos();
   }
   fetchWeather();
+  fetchAir();
   setInterval(updateClock, 15000);
-  setInterval(fetchWeather, 1800000);
+  setInterval(() => { fetchWeather(); fetchAir(); }, 1800000);
 </script>
 </body>
 </html>
