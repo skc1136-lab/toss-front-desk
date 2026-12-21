@@ -118,6 +118,126 @@
   .chip.rain { flex-shrink: 0; color: #bae6fd; }
   .chip.rain.rain-hi { background: rgba(56,189,248,0.2); border-color: rgba(125,211,252,0.45); }
   .chip.dust { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* 날씨 카드 탭 → 상세 모달 */
+  .weather-card {
+    cursor: pointer;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .weather-card:active { transform: scale(0.975); background: rgba(255,255,255,0.13); }
+  .weather-card:focus-visible { outline: 2px solid rgba(125,211,252,0.75); outline-offset: 2px; }
+  .w-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .w-sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-more { flex-shrink: 0; font-size: 12px; font-weight: 700; color: rgba(186,230,253,0.72); white-space: nowrap; }
+
+  /* 날씨 상세 모달 (우주곰돌이 D 테마 · 딤/알람 위 z-index 1000) */
+  .wmodal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(2,6,23,0.64);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    user-select: none;
+  }
+  .wmodal.open { display: flex; }
+  .wm-card {
+    width: min(720px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 22px 18px;
+    border-radius: 26px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: linear-gradient(160deg, rgba(30,41,89,0.97) 0%, rgba(15,23,42,0.97) 60%, rgba(29,26,59,0.97) 100%);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #f8fafc;
+  }
+  .wm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .wm-head-l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .wm-loc-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .wm-loc { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wm-now-icon { font-size: 26px; line-height: 1; margin-left: 4px; }
+  .wm-now-temp { font-size: 30px; font-weight: 800; color: #bae6fd; line-height: 1; }
+  .wm-now-desc { font-size: 15px; font-weight: 700; color: rgba(226,232,240,0.85); }
+  .wm-search { display: flex; align-items: center; gap: 6px; }
+  .wm-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 12px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .wm-search-input::placeholder { color: rgba(226,232,240,0.5); }
+  .wm-search-input:focus { border-color: rgba(125,211,252,0.7); background: rgba(255,255,255,0.12); }
+  .wm-search-btn {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(125,211,252,0.4);
+    background: rgba(56,189,248,0.18);
+    color: #bae6fd;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wm-search-btn:active { transform: scale(0.96); }
+  .wm-search-btn:disabled { opacity: 0.6; }
+  .wm-err { font-size: 12.5px; font-weight: 600; color: #fca5a5; }
+  .wm-err:empty { display: none; }
+  .wm-close {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.09);
+    color: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wm-close:active { transform: scale(0.95); }
+  .wm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wm-fact { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); border-radius: 14px; padding: 9px 12px; min-width: 0; }
+  .wm-fact-k { font-size: 12px; font-weight: 700; color: rgba(226,232,240,0.62); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wm-fact-v { font-size: 17px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .wm-sec-title { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; font-weight: 800; color: #bae6fd; margin-top: 2px; }
+  .wm-sec-title span { font-size: 12px; font-weight: 600; color: rgba(226,232,240,0.55); }
+  .wm-hourly { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+  .wm-h-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); min-width: 0; }
+  .wm-h-cell.now { background: rgba(56,189,248,0.16); border-color: rgba(125,211,252,0.45); }
+  .wm-h-time { font-size: 12px; font-weight: 700; color: rgba(226,232,240,0.82); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wm-h-icon { font-size: 22px; line-height: 1.1; }
+  .wm-h-temp { font-size: 16px; font-weight: 800; color: #f8fafc; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wm-h-pop { font-size: 11.5px; font-weight: 700; color: #bae6fd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wm-daily { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+  .wm-d-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); min-width: 0; }
+  .wm-d-cell.today { background: rgba(167,139,250,0.15); border-color: rgba(196,181,253,0.4); }
+  .wm-d-day { font-size: 12.5px; font-weight: 800; color: rgba(226,232,240,0.9); white-space: nowrap; }
+  .wm-d-icon { font-size: 22px; line-height: 1.1; }
+  .wm-d-temp { font-size: 14px; font-weight: 800; color: #f8fafc; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wm-d-temp .lo { color: #93c5fd; }
+  .wm-d-temp .hi { color: #fda4af; }
+  .wm-d-pop { font-size: 11.5px; font-weight: 700; color: #bae6fd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
   /* 2단: 히어로 사진/캐릭터 */
   .hero {
     flex: 1 1 0;
@@ -404,6 +524,24 @@
     .bot-card { padding: 9px 14px; gap: 3px; }
     .cal-head { font-size: 12px; }
     .todo.cal { font-size: 12.5px; line-height: 1.3; }
+    .wmodal { padding: 10px 12px; }
+    .wm-card { padding: 12px 14px; gap: 8px; border-radius: 20px; }
+    .wm-loc { font-size: 20px; }
+    .wm-now-temp { font-size: 24px; }
+    .wm-now-icon { font-size: 21px; }
+    .wm-now-desc { font-size: 13px; }
+    .wm-search-input, .wm-search-btn { height: 32px; font-size: 13px; }
+    .wm-close { height: 30px; font-size: 12.5px; padding: 0 11px; }
+    .wm-fact { padding: 6px 10px; border-radius: 12px; }
+    .wm-fact-k { font-size: 11px; margin-bottom: 1px; }
+    .wm-fact-v { font-size: 14.5px; }
+    .wm-sec-title { font-size: 12.5px; }
+    .wm-h-cell, .wm-d-cell { padding: 6px 3px; gap: 2px; border-radius: 12px; }
+    .wm-h-icon, .wm-d-icon { font-size: 18px; }
+    .wm-h-temp { font-size: 14px; }
+    .wm-d-temp { font-size: 12.5px; }
+    .wm-h-time, .wm-d-day { font-size: 11.5px; }
+    .wm-h-pop, .wm-d-pop { font-size: 10.5px; }
   }
 </style>
 </head>
@@ -417,12 +555,15 @@
         <div class="off-chip" id="offChip">🏃 퇴근까지 --:--</div>
       </div>
     </div>
-    <div class="card weather-card">
+    <div class="card weather-card" id="weatherCard" role="button" tabindex="0" aria-label="날씨 상세 보기" title="탭하여 상세 날씨 보기" onclick="openWeatherModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWeatherModal();}">
       <div class="weather-top">
-        <div class="temp" id="wTemp">-5°</div>
+        <div class="temp" id="wTemp">--°</div>
         <div class="w-icon" id="wIcon">🌤️</div>
       </div>
-      <div class="sub" id="wSub">서울 · 최저 -5° / 4°</div>
+      <div class="w-sub-row">
+        <div class="sub w-sub-text" id="wSub">서울 · 최저 --° / --°</div>
+        <span class="w-more">상세 ›</span>
+      </div>
       <div class="w-extra">
         <span class="chip rain" id="wRain">☔ --%</span>
         <span class="chip dust" id="wDust">🌫️ 미세 -- · 초미세 --</span>
@@ -474,6 +615,40 @@
   <div class="alarm-title" id="alarmTitle">집중 완료!</div>
   <div class="alarm-sub" id="alarmSub">소리 없이 화면으로 알려요 · 5분 쉬어 가세요</div>
   <button class="alarm-btn" onclick="dismissAlarm()">확인</button>
+</div>
+
+<!-- 날씨 상세 모달 -->
+<div class="wmodal" id="wModal" aria-hidden="true">
+  <div class="wm-card" role="dialog" aria-modal="true" aria-labelledby="wmLoc">
+    <div class="wm-head">
+      <div class="wm-head-l">
+        <div class="wm-loc-row">
+          <span class="wm-loc" id="wmLoc">서울</span>
+          <span class="wm-now-icon" id="wmIcon">🌤️</span>
+          <span class="wm-now-temp" id="wmTemp">--°</span>
+          <span class="wm-now-desc" id="wmDesc">불러오는 중…</span>
+        </div>
+        <form class="wm-search" id="wmSearchForm" autocomplete="off" onsubmit="submitWeatherLocation(event)">
+          <input class="wm-search-input" id="wmSearchInput" type="search" maxlength="40" enterkeyhint="search" placeholder="위치 변경 · 도시/동네 입력 (예: 강남, 부산, 도쿄)" aria-label="위치 검색">
+          <button class="wm-search-btn" id="wmSearchBtn" type="submit">위치 변경</button>
+        </form>
+        <div class="wm-err" id="wmErr" role="alert"></div>
+      </div>
+      <button class="wm-close" id="wmClose" type="button" onclick="closeWeatherModal()">✕ 닫기</button>
+    </div>
+    <div class="wm-grid">
+      <div class="wm-fact"><div class="wm-fact-k">체감온도</div><div class="wm-fact-v" id="wmFeels">--°</div></div>
+      <div class="wm-fact"><div class="wm-fact-k">습도</div><div class="wm-fact-v" id="wmHum">--%</div></div>
+      <div class="wm-fact"><div class="wm-fact-k">바람</div><div class="wm-fact-v" id="wmWind">-- km/h</div></div>
+      <div class="wm-fact"><div class="wm-fact-k">오늘 강수확률</div><div class="wm-fact-v" id="wmPop">--%</div></div>
+      <div class="wm-fact"><div class="wm-fact-k">미세먼지 PM10</div><div class="wm-fact-v" id="wmPm10">-- ㎍/㎥</div></div>
+      <div class="wm-fact"><div class="wm-fact-k">초미세먼지 PM2.5</div><div class="wm-fact-v" id="wmPm25">-- ㎍/㎥</div></div>
+    </div>
+    <div class="wm-sec-title">🕒 시간별 예보 <span>향후 12시간 · 2시간 간격</span></div>
+    <div class="wm-hourly" id="wmHourly"></div>
+    <div class="wm-sec-title">📅 주간 예보 <span>오늘 포함 5일</span></div>
+    <div class="wm-daily" id="wmDaily"></div>
+  </div>
 </div>
 
 <script>
@@ -827,56 +1002,346 @@
     if (loopPhotos.length > 1) loopTimer = setInterval(nextLocalPhoto, 15000);
   }
 
-  async function fetchWeather() {
+  /* ── 날씨 위치 · 대기질 · 상세 모달 (공개 페이지: 특정 개인 주소는 저장하지 않음) ── */
+  const DEFAULT_WEATHER_LOC = { name: '서울', lat: 37.5665, lon: 126.9780 };
+  const WEATHER_LOC_KEY = 'tf_weather_loc';
+  let weatherLoc = { ...DEFAULT_WEATHER_LOC };
+  let weatherState = { forecast: null, air: null, updatedAt: 0 };
+  let WM_AUTO_CLOSE_MS = 60000;
+  let wmCloseTimer = null;
+
+  function validCoords(lat, lon) {
+    return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  }
+  function cleanLocName(raw) {
+    let v = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    v = v.replace(/(특별시|광역시|특별자치시|특별자치도)$/, '').trim();
+    return v.slice(0, 24) || '지정 위치';
+  }
+  function loadSavedWeatherLoc() {
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul');
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json();
-      const cur = Math.round(d.current.temperature_2m);
-      const lo = Math.round(d.daily.temperature_2m_min[0]);
-      const hi = Math.round(d.daily.temperature_2m_max[0]);
-      const code = d.current.weather_code;
-      const icon = code === 0 ? '☀️' : code <= 3 ? '🌤️' : code >= 71 ? '🌨️' : code >= 51 ? '🌧️' : '☁️';
-      document.getElementById('wTemp').textContent = `${cur}°`;
-      document.getElementById('wIcon').textContent = icon;
-      document.getElementById('wSub').textContent = `서울 · 최저 ${lo}° / ${hi}°`;
-      const popArr = d.daily && d.daily.precipitation_probability_max;
-      const popNum = Array.isArray(popArr) && popArr[0] != null ? Number(popArr[0]) : NaN;
-      const rainEl = document.getElementById('wRain');
-      if (Number.isFinite(popNum)) {
-        const pop = Math.round(popNum);
-        rainEl.textContent = `☔ ${pop}%`;
-        rainEl.classList.toggle('rain-hi', pop >= 50);
-      } else {
-        rainEl.textContent = '☔ --%';
-        rainEl.classList.remove('rain-hi');
-      }
-    } catch (e) {}
+      const raw = localStorage.getItem(WEATHER_LOC_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return null;
+      const lat = Number(o.lat), lon = Number(o.lon);
+      if (!validCoords(lat, lon)) return null;
+      return { name: cleanLocName(o.name), lat, lon };
+    } catch (e) { return null; }
+  }
+  function saveWeatherLoc(loc) {
+    try { localStorage.setItem(WEATHER_LOC_KEY, JSON.stringify({ name: loc.name, lat: loc.lat, lon: loc.lon })); } catch (e) {}
   }
 
-  /* ── 대기질 (Open-Meteo Air Quality, 서울 중심 좌표) ── */
+  /* 주소/지명 → 좌표: Open-Meteo Geocoding 우선, 신뢰도가 낮으면 Nominatim으로 보완 */
+  async function geocodePlace(query) {
+    const q = String(query == null ? '' : query).replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!q) return null;
+    try {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=ko&format=json');
+      if (r.ok) {
+        const d = await r.json();
+        const list = Array.isArray(d && d.results) ? d.results : [];
+        if (list.length) {
+          const score = x => {
+            const fc = String(x.feature_code || ''), pop = Number(x.population) || 0;
+            let sc = 0;
+            if (fc === 'PPLC') sc += 100; else if (fc.indexOf('PPLA') === 0) sc += 60; else if (fc === 'PPL' || fc === 'PPLL') sc += 20;
+            if (pop >= 1000000) sc += 80; else if (pop >= 100000) sc += 50; else if (pop >= 10000) sc += 20;
+            if (String(x.name || '') === q) sc += 15;
+            return sc;
+          };
+          const best = list.slice().sort((a, b) => score(b) - score(a))[0];
+          const lat = Number(best.latitude), lon = Number(best.longitude);
+          if (validCoords(lat, lon) && score(best) >= 60) return { name: cleanLocName(best.name || q), lat, lon };
+        }
+      }
+    } catch (e) {}
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(q) + '&format=jsonv2&limit=1&accept-language=ko', { headers: { 'Accept': 'application/json' } });
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d) && d.length) {
+          const it = d[0];
+          const lat = Number(it.lat), lon = Number(it.lon);
+          if (validCoords(lat, lon)) {
+            const rawName = it.name || String(it.display_name || q).split(',')[0];
+            return { name: cleanLocName(rawName), lat, lon };
+          }
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* 우선순위: URL ?lat&lon&loc → URL ?loc(지오코딩) → localStorage(tf_weather_loc) → 기본 서울 */
+  async function resolveInitialWeatherLoc() {
+    const pLat = params.get('lat'), pLon = params.get('lon');
+    const pLoc = (params.get('loc') || '').trim();
+    if (pLat != null && pLon != null && String(pLat).trim() !== '' && String(pLon).trim() !== '') {
+      const lat = Number(pLat), lon = Number(pLon);
+      if (validCoords(lat, lon)) return { name: cleanLocName(pLoc || '지정 위치'), lat, lon };
+    }
+    if (pLoc) {
+      const found = await geocodePlace(pLoc);
+      if (found) return found;
+    }
+    const saved = loadSavedWeatherLoc();
+    if (saved) return saved;
+    return { ...DEFAULT_WEATHER_LOC };
+  }
+
+  /* WMO 날씨 코드 → 아이콘 + 한글 라벨 */
+  function wmoInfo(code) {
+    code = Number(code);
+    if (code === 0) return { icon: '☀️', label: '맑음' };
+    if (code === 1) return { icon: '🌤️', label: '대체로 맑음' };
+    if (code === 2) return { icon: '⛅', label: '구름 조금' };
+    if (code === 3) return { icon: '☁️', label: '흐림' };
+    if (code === 45 || code === 48) return { icon: '🌫️', label: '안개' };
+    if (code >= 51 && code <= 57) return { icon: '🌦️', label: '이슬비' };
+    if (code >= 61 && code <= 67) return { icon: '🌧️', label: '비' };
+    if (code >= 71 && code <= 77) return { icon: '🌨️', label: '눈' };
+    if (code >= 80 && code <= 82) return { icon: '🌦️', label: '소나기' };
+    if (code === 85 || code === 86) return { icon: '🌨️', label: '눈 소나기' };
+    if (code >= 95) return { icon: '⛈️', label: '천둥번개' };
+    return { icon: '☁️', label: '흐림' };
+  }
+
+  function renderMainWeather() {
+    const d = weatherState.forecast;
+    if (!d) return;
+    const cur = Math.round(d.current.temperature_2m);
+    const lo = Math.round(d.daily.temperature_2m_min[0]);
+    const hi = Math.round(d.daily.temperature_2m_max[0]);
+    document.getElementById('wTemp').textContent = `${cur}°`;
+    document.getElementById('wIcon').textContent = wmoInfo(d.current.weather_code).icon;
+    document.getElementById('wSub').textContent = `${weatherLoc.name} · 최저 ${lo}° / ${hi}°`;
+    const popArr = d.daily && d.daily.precipitation_probability_max;
+    const popNum = Array.isArray(popArr) && popArr[0] != null ? Number(popArr[0]) : NaN;
+    const rainEl = document.getElementById('wRain');
+    if (Number.isFinite(popNum)) {
+      const pop = Math.round(popNum);
+      rainEl.textContent = `☔ ${pop}%`;
+      rainEl.classList.toggle('rain-hi', pop >= 50);
+    } else {
+      rainEl.textContent = '☔ --%';
+      rainEl.classList.remove('rain-hi');
+    }
+  }
+
+  async function fetchWeather() {
+    const loc = weatherLoc;
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+        '&hourly=temperature_2m,weather_code,precipitation_probability' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&timezone=auto&forecast_days=5';
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (loc !== weatherLoc) return;   // 위치가 바뀐 뒤 도착한 이전 응답은 버림
+      weatherState.forecast = d;
+      weatherState.updatedAt = Date.now();
+      renderMainWeather();
+      renderWeatherModal();
+    } catch (e) {
+      const m = document.getElementById('wModal');
+      if (m && m.classList.contains('open') && !weatherState.forecast) {
+        document.getElementById('wmDesc').textContent = '날씨 정보를 불러오지 못했어요';
+      }
+    }
+  }
+
+  /* ── 대기질 (Open-Meteo Air Quality, 현재 위치 좌표) ── */
   const DUST_LABEL = ['좋음', '보통', '나쁨', '매우나쁨'];
   const DUST_COLOR = ['#4ade80', '#fde68a', '#fb923c', '#f87171'];
   const pm10Grade = v => v <= 30 ? 0 : v <= 80 ? 1 : v <= 150 ? 2 : 3;
   const pm25Grade = v => v <= 15 ? 0 : v <= 35 ? 1 : v <= 75 ? 2 : 3;
 
   async function fetchAir() {
+    const loc = weatherLoc;
     const el = document.getElementById('wDust');
     try {
-      const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.5665&longitude=126.9780&current=pm10,pm2_5&timezone=Asia%2FSeoul');
+      const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + loc.lat + '&longitude=' + loc.lon + '&current=pm10,pm2_5&timezone=auto');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
+      if (loc !== weatherLoc) return;
       const pm10 = Number(d && d.current && d.current.pm10);
       const pm25 = Number(d && d.current && d.current.pm2_5);
       if (!Number.isFinite(pm10) || !Number.isFinite(pm25)) throw new Error('invalid');
+      weatherState.air = { pm10, pm25 };
       const g10 = pm10Grade(pm10), g25 = pm25Grade(pm25);
       el.textContent = `🌫️ 미세 ${DUST_LABEL[g10]} · 초미세 ${DUST_LABEL[g25]}`;
       el.style.color = DUST_COLOR[Math.max(g10, g25)];
+      renderWeatherModal();
     } catch (e) {
+      if (loc !== weatherLoc) return;
+      weatherState.air = null;
       el.removeAttribute('style');
       el.textContent = '🌫️ 대기질 --';
+      renderWeatherModal();
     }
   }
+
+  /* ── 날씨 상세 모달 ── */
+  function resetWeatherModalValues() {
+    document.getElementById('wmLoc').textContent = weatherLoc.name;
+    document.getElementById('wmIcon').textContent = '⏳';
+    document.getElementById('wmTemp').textContent = '--°';
+    document.getElementById('wmDesc').textContent = '불러오는 중…';
+    document.getElementById('wmFeels').textContent = '--°';
+    document.getElementById('wmHum').textContent = '--%';
+    document.getElementById('wmWind').textContent = '-- km/h';
+    document.getElementById('wmPop').textContent = '--%';
+    const p10 = document.getElementById('wmPm10'), p25 = document.getElementById('wmPm25');
+    p10.textContent = '-- ㎍/㎥'; p10.removeAttribute('style');
+    p25.textContent = '-- ㎍/㎥'; p25.removeAttribute('style');
+    document.getElementById('wmHourly').textContent = '';
+    document.getElementById('wmDaily').textContent = '';
+  }
+
+  function renderWeatherModal() {
+    const modal = document.getElementById('wModal');
+    if (!modal) return;
+    document.getElementById('wmLoc').textContent = weatherLoc.name;
+    const d = weatherState.forecast;
+    if (!d) { resetWeatherModalValues(); return; }
+
+    const cur = d.current, hourly = d.hourly, daily = d.daily;
+    document.getElementById('wmIcon').textContent = wmoInfo(cur.weather_code).icon;
+    document.getElementById('wmTemp').textContent = `${Math.round(cur.temperature_2m)}°`;
+    document.getElementById('wmDesc').textContent = wmoInfo(cur.weather_code).label;
+    document.getElementById('wmFeels').textContent = `${Math.round(cur.apparent_temperature)}°`;
+    document.getElementById('wmHum').textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+    document.getElementById('wmWind').textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+    const popArr = daily && daily.precipitation_probability_max;
+    const pop0 = Array.isArray(popArr) && popArr[0] != null ? Math.round(Number(popArr[0])) : null;
+    document.getElementById('wmPop').textContent = pop0 != null ? `${pop0}%` : '--%';
+
+    const a = weatherState.air;
+    const p10 = document.getElementById('wmPm10'), p25 = document.getElementById('wmPm25');
+    if (a) {
+      const g10 = pm10Grade(a.pm10), g25 = pm25Grade(a.pm25);
+      p10.textContent = `${Math.round(a.pm10)} ㎍/㎥ · ${DUST_LABEL[g10]}`;
+      p10.style.color = DUST_COLOR[g10];
+      p25.textContent = `${Math.round(a.pm25)} ㎍/㎥ · ${DUST_LABEL[g25]}`;
+      p25.style.color = DUST_COLOR[g25];
+    } else {
+      p10.textContent = '-- ㎍/㎥'; p10.removeAttribute('style');
+      p25.textContent = '-- ㎍/㎥'; p25.removeAttribute('style');
+    }
+
+    /* 시간별: 현재 시각부터 2시간 간격 6칸 */
+    const hBox = document.getElementById('wmHourly');
+    hBox.textContent = '';
+    if (hourly && Array.isArray(hourly.time) && hourly.time.length) {
+      const curKey = String(cur.time || hourly.time[0]).slice(0, 13);
+      let start = hourly.time.findIndex(t => String(t).slice(0, 13) >= curKey);
+      if (start < 0) start = Math.max(0, hourly.time.length - 12);
+      for (let k = 0; k < 6; k++) {
+        const i = start + k * 2;
+        if (i >= hourly.time.length) break;
+        const t = String(hourly.time[i]);
+        const hr = Number(t.slice(11, 13));
+        const cell = document.createElement('div');
+        cell.className = 'wm-h-cell' + (k === 0 ? ' now' : '');
+        const tm = document.createElement('div'); tm.className = 'wm-h-time'; tm.textContent = `${k === 0 ? '지금 ' : ''}${pad(hr)}시`;
+        const ic = document.createElement('div'); ic.className = 'wm-h-icon'; ic.textContent = wmoInfo(hourly.weather_code[i]).icon;
+        const tp = document.createElement('div'); tp.className = 'wm-h-temp'; tp.textContent = `${Math.round(Number(hourly.temperature_2m[i]))}°`;
+        const pp = hourly.precipitation_probability ? hourly.precipitation_probability[i] : null;
+        const po = document.createElement('div'); po.className = 'wm-h-pop'; po.textContent = pp != null ? `☔ ${Math.round(Number(pp))}%` : '☔ --%';
+        cell.append(tm, ic, tp, po);
+        hBox.appendChild(cell);
+      }
+    }
+
+    /* 주간: 오늘 포함 5일 */
+    const dBox = document.getElementById('wmDaily');
+    dBox.textContent = '';
+    const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+    if (daily && Array.isArray(daily.time)) {
+      const n = Math.min(5, daily.time.length);
+      for (let i = 0; i < n; i++) {
+        const dt = new Date(daily.time[i] + 'T00:00:00');
+        const cell = document.createElement('div');
+        cell.className = 'wm-d-cell' + (i === 0 ? ' today' : '');
+        const day = document.createElement('div'); day.className = 'wm-d-day';
+        day.textContent = i === 0 ? '오늘' : i === 1 ? '내일' : `${dayNames[dt.getDay()]}요일`;
+        const ic = document.createElement('div'); ic.className = 'wm-d-icon'; ic.textContent = wmoInfo(daily.weather_code ? daily.weather_code[i] : 2).icon;
+        const tp = document.createElement('div'); tp.className = 'wm-d-temp';
+        const loS = document.createElement('span'); loS.className = 'lo'; loS.textContent = `${Math.round(daily.temperature_2m_min[i])}°`;
+        const sep = document.createElement('span'); sep.textContent = ' / ';
+        const hiS = document.createElement('span'); hiS.className = 'hi'; hiS.textContent = `${Math.round(daily.temperature_2m_max[i])}°`;
+        tp.append(loS, sep, hiS);
+        const pp = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+        const po = document.createElement('div'); po.className = 'wm-d-pop'; po.textContent = pp != null ? `☔ ${Math.round(Number(pp))}%` : '☔ --%';
+        cell.append(day, ic, tp, po);
+        dBox.appendChild(cell);
+      }
+    }
+  }
+
+  function bumpWeatherModalTimer() {
+    clearTimeout(wmCloseTimer);
+    wmCloseTimer = setTimeout(() => {
+      if (document.getElementById('wModal').classList.contains('open')) closeWeatherModal();
+    }, WM_AUTO_CLOSE_MS);
+  }
+
+  function openWeatherModal() {
+    const m = document.getElementById('wModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    renderWeatherModal();
+    bumpWeatherModalTimer();
+    if (!weatherState.forecast || Date.now() - weatherState.updatedAt > 300000) { fetchWeather(); fetchAir(); }
+  }
+
+  function closeWeatherModal() {
+    const m = document.getElementById('wModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    clearTimeout(wmCloseTimer); wmCloseTimer = null;
+    const err = document.getElementById('wmErr'); if (err) err.textContent = '';
+    const input = document.getElementById('wmSearchInput'); if (input) input.blur();
+  }
+
+  async function submitWeatherLocation(ev) {
+    if (ev) ev.preventDefault();
+    bumpWeatherModalTimer();
+    const input = document.getElementById('wmSearchInput');
+    const btn = document.getElementById('wmSearchBtn');
+    const err = document.getElementById('wmErr');
+    const q = input.value.trim();
+    if (!q) { err.textContent = '도시나 동네 이름을 입력해 주세요.'; input.focus(); return; }
+    err.textContent = '';
+    btn.disabled = true; btn.textContent = '찾는 중…';
+    try {
+      const found = await geocodePlace(q);
+      if (!found) {
+        err.textContent = "'" + q + "' 위치를 찾지 못했어요. 다른 이름으로 시도해 보세요.";
+        return;
+      }
+      weatherLoc = found;
+      saveWeatherLoc(found);          // 기기 localStorage에만 저장
+      weatherState.forecast = null; weatherState.air = null; weatherState.updatedAt = 0;
+      input.value = '';
+      resetWeatherModalValues();
+      await Promise.all([fetchWeather(), fetchAir()]);
+    } finally {
+      btn.disabled = false; btn.textContent = '위치 변경';
+      bumpWeatherModalTimer();
+    }
+  }
+
+  (function initWeatherModal() {
+    const m = document.getElementById('wModal');
+    if (!m) return;
+    ['pointerdown', 'keydown', 'input'].forEach(ev => m.addEventListener(ev, bumpWeatherModalTimer));
+    m.addEventListener('click', e => { if (e.target === m) closeWeatherModal(); });
+  })();
 
   updateClock();
   renderPomo();
@@ -888,8 +1353,12 @@
   } else {
     renderTodos();
   }
-  fetchWeather();
-  fetchAir();
+  (async () => {
+    weatherLoc = await resolveInitialWeatherLoc();
+    document.getElementById('wSub').textContent = `${weatherLoc.name} · 최저 --° / --°`;
+    fetchWeather();
+    fetchAir();
+  })();
   setInterval(updateClock, 15000);
   setInterval(() => { fetchWeather(); fetchAir(); }, 1800000);
 </script>
