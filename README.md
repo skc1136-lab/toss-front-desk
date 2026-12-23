@@ -4,3 +4,4 @@
 
 ## 이벤트 현황 페이지
 - `events.html` — 토스 프론트용 고정 URL 이벤트 목록(`https://skc1136-lab.github.io/toss-front-desk/events.html`). **해야 할 것 / 안 한 것 / 한 것** 탭으로 정리하며, 데이터는 `events-data.json`에서 5분마다 다시 불러옵니다. 데이터만 고치면 링크는 그대로 유지됩니다.
+- 각 카드 오른쪽에 참여 링크(없으면 원문 링크) **QR 코드**(순백 배경 + 흑색 모듈 · 조용한 여백 3모듈, 112×112px)가 자동 생성됩니다. QR을 탭하면 360×360px 확대 모달이 열리고, 참여·원문 링크가 둘 다 있으면 모달에서 전환할 수 있습니다. QR은 `events.html`에 인라인된 MIT 라이선스 `qrcode-generator`로 브라우저 안에서만 만들며 **외부 CDN·네트워크 요청은 0**입니다. `events-data.json`에 `link`(또는 `alt_link`)가 있는 이벤트를 추가하면 QR도 자동으로 붙습니다.
