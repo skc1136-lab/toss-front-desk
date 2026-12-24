@@ -402,7 +402,7 @@
   .np-title.mq { text-overflow: clip; }
   .np-mq-track {
     display: inline-flex; gap: 2.5em; white-space: nowrap; will-change: transform;
-    animation: npMarquee var(--np-dur, 12s) linear infinite alternate;
+    animation: npMarquee var(--np-dur, 12s) linear infinite;
   }
   .np-mq-track span { flex: none; }
   @keyframes npMarquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 1.25em)); } }
@@ -1181,7 +1181,7 @@
     titleEl.textContent = np.title;
     titleEl.setAttribute('aria-label', np.title);
     if (titleEl.scrollWidth > titleEl.clientWidth + 1) {
-      /* 긴 제목은 한 줄 마퀴로 양방향 스크롤 */
+      /* 긴 제목은 한 줄 마퀴로 한 방향 무한 루프 */
       titleEl.textContent = '';
       titleEl.classList.add('mq');
       const track = document.createElement('span');
