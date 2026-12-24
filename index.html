@@ -352,6 +352,69 @@
     display: none;
   }
   .photo-cap.show { display: block; }
+  /* 🎵 지금 재생 중 미니 바 (곡이 있을 때만 표시 · 없으면 공간 차지 없이 숨김) */
+  .np-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    min-width: 0;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #FFFDF8 0%, #FFF3DD 55%, #FCE7C4 100%);
+    border-color: #EBCB9B;
+  }
+  .np-bar[hidden] { display: none; }
+  .np-disc {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #F2B86B 0%, #E08A3C 55%, #C0561B 100%);
+    box-shadow: 0 4px 10px rgba(160,80,20,0.25), inset 0 2px 0 rgba(255,255,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .np-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+  .np-eq i { display: block; width: 4px; height: 7px; border-radius: 2px; background: #FFFDF8; animation: npBounce 0.9s ease-in-out infinite; }
+  .np-eq i:nth-child(2) { animation-delay: 0.18s; }
+  .np-eq i:nth-child(3) { animation-delay: 0.36s; }
+  .np-eq i:nth-child(4) { animation-delay: 0.54s; }
+  @keyframes npBounce { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+  .np-bar.paused .np-eq i { animation: none; height: 13px; }
+  .np-bar.paused .np-eq i:nth-child(1), .np-bar.paused .np-eq i:nth-child(4) { height: 6px; }
+  .np-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .np-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .np-label { font-size: 12px; font-weight: 800; color: #B4531E; letter-spacing: 0.2px; white-space: nowrap; }
+  .np-chips { margin-left: auto; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .np-src, .np-state {
+    font-size: 11px; font-weight: 800; line-height: 1.25;
+    padding: 1px 8px; border-radius: 99px; white-space: nowrap;
+    border: 1px solid #E8D3B2; background: #FFF6E6; color: #6B5646;
+  }
+  .np-src { color: #9A3412; border-color: #F0C99B; background: #FFE9CF; }
+  .np-src[hidden], .np-state[hidden] { display: none; }
+  .np-title {
+    font-size: 18px; font-weight: 800; line-height: 1.3; color: #3A2D24;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .np-title.mq { text-overflow: clip; }
+  .np-mq-track {
+    display: inline-flex; gap: 2.5em; white-space: nowrap; will-change: transform;
+    animation: npMarquee var(--np-dur, 12s) linear infinite alternate;
+  }
+  .np-mq-track span { flex: none; }
+  @keyframes npMarquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 1.25em)); } }
+  .np-artist {
+    font-size: 13px; font-weight: 600; line-height: 1.3; color: #6B5646;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .np-artist[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .np-eq i { animation: none; height: 12px; }
+    .np-mq-track { animation: none; }
+  }
   /* 3단: 포모도로 */
   .pomo {
     padding: 16px 20px;
@@ -573,6 +636,11 @@
     .wm-d-temp { font-size: 12.5px; }
     .wm-h-time, .wm-d-day { font-size: 11.5px; }
     .wm-h-pop, .wm-d-pop { font-size: 10.5px; }
+    .np-bar { padding: 7px 12px; gap: 9px; border-radius: 18px; }
+    .np-disc { width: 34px; height: 34px; }
+    .np-eq { height: 15px; }
+    .np-title { font-size: 15px; }
+    .np-artist { font-size: 12px; }
   }
 </style>
 </head>
@@ -610,6 +678,22 @@
       <div class="badge" id="countBadge">🍅 ×0</div>
     </div>
     <div class="photo-cap" id="photoCap"></div>
+  </div>
+
+  <!-- 🎵 지금 재생 중 미니 바 (재생 중일 때만 표시 · 없으면 숨김) -->
+  <div class="card np-bar" id="npBar" hidden aria-live="polite" aria-label="지금 재생 중인 곡">
+    <div class="np-disc" aria-hidden="true"><span class="np-eq"><i></i><i></i><i></i><i></i></span></div>
+    <div class="np-main">
+      <div class="np-top">
+        <span class="np-label" id="npLabel">🎵 지금 재생 중</span>
+        <span class="np-chips">
+          <span class="np-src" id="npSrc" hidden></span>
+          <span class="np-state" id="npState" hidden>⏸ 일시정지</span>
+        </span>
+      </div>
+      <div class="np-title" id="npTitle"></div>
+      <div class="np-artist" id="npArtist" hidden></div>
+    </div>
   </div>
 
   <div class="card pomo">
@@ -969,13 +1053,14 @@
   }
 
   function parsePayload(d) {
-    if (Array.isArray(d)) return { events: d, photos: undefined };
+    if (Array.isArray(d)) return { events: d, photos: undefined, nowPlaying: undefined };
     if (d && typeof d === 'object') {
       const events = Array.isArray(d.events) ? d.events : null;
       const photos = Array.isArray(d.photos) ? d.photos : undefined;
-      return { events, photos };
+      const nowPlaying = ('nowPlaying' in d) ? d.nowPlaying : undefined;
+      return { events, photos, nowPlaying };
     }
-    return { events: null, photos: undefined };
+    return { events: null, photos: undefined, nowPlaying: undefined };
   }
 
   async function fetchCalendar() {
@@ -990,12 +1075,183 @@
       if (payload.events === null && payload.photos === undefined) throw new Error('invalid payload');
       renderCalendarEvents(payload.events || []);
       startRemotePhotos(payload.photos !== undefined ? payload.photos : []);
+      if (!demoMusic && payload.nowPlaying !== undefined) npApply(payload.nowPlaying);
       document.getElementById('statusThird').textContent = '📅 캘린더 연동됨';
     } catch (e) {
       renderCalendarError();
     } finally {
       clearTimeout(kill);
     }
+  }
+
+  /* ── 🎵 지금 재생 중: ?api=<웹앱URL>&token=<비밀번호>&action=now_playing (10초 폴링 · 실패는 조용히) ── */
+  const NP_PLAYING_STALE_MS = 10 * 60 * 1000;   // 재생 중: updatedAt 기준 10분 지나면 자동 숨김
+  const NP_PAUSED_STALE_MS = 3 * 60 * 1000;     // 일시정지: 3분 지나면 자동 숨김
+  const NP_POLL_MS = 10000;                     // 10초 간격
+  const NP_POLL_SLOW_MS = 60000;                // 연속 실패 시에만 천천히 재시도
+  const demoMusicRaw = (params.get('demo_music') || '').trim().toLowerCase();
+  const demoMusic = !!demoMusicRaw && demoMusicRaw !== '0' && demoMusicRaw !== 'false';
+  let npCurrent = null;          // { title, artist, state, source, updatedAt, receivedAt }
+  let npRenderedKey = '';        // 같은 곡이면 다시 그리지 않음(마퀴 재시작 방지)
+  let npVisible = false;
+  let npTimer = null, npFails = 0, npInFlight = false;
+
+  function npCleanText(raw, max) {
+    return String(raw == null ? '' : raw).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+
+  /* source/app 값 → 작은 출처 배지 (YouTube Music · YouTube · 기타 앱 이름, 없으면 배지 없음) */
+  function npSourceBadge(raw) {
+    const s = npCleanText(raw, 40);
+    if (!s) return '';
+    const k = s.toLowerCase().replace(/[\s._\-]+/g, '');
+    if (k.indexOf('youtubemusic') >= 0 || k.indexOf('ytmusic') >= 0 || k === 'music' || k === 'ytm') return 'YouTube Music';
+    if (k.indexOf('youtube') >= 0 || k === 'yt') return 'YouTube';
+    return s.slice(0, 20);
+  }
+
+  function npParseTime(v) {
+    if (v == null || v === '') return NaN;
+    if (typeof v === 'number' && Number.isFinite(v)) return v < 1e11 ? v * 1000 : v;   // 초 단위도 허용
+    const n = Number(v);
+    if (String(v).trim() !== '' && Number.isFinite(n)) return n < 1e11 ? n * 1000 : n;
+    const t = Date.parse(String(v));
+    return Number.isFinite(t) ? t : NaN;
+  }
+
+  function npNormalize(raw) {
+    if (raw == null) return null;
+    let o = raw;
+    if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return null; } }
+    if (!o || typeof o !== 'object') return null;
+    const title = npCleanText(o.title != null ? o.title : o.track, 160);
+    const artist = npCleanText(o.artist != null ? o.artist : o.artistName, 120);
+    const rawState = String(o.state != null ? o.state : (o.status != null ? o.status : 'playing')).trim().toLowerCase();
+    let state = 'playing';
+    if (rawState === 'paused' || rawState === 'pause' || rawState === '일시정지') state = 'paused';
+    else if (rawState === 'stopped' || rawState === 'stop' || rawState === 'idle' || rawState === 'none' || rawState === '정지') state = 'stopped';
+    const source = npSourceBadge(o.source != null ? o.source : o.app);
+    const updatedAt = npParseTime(o.updatedAt != null ? o.updatedAt : o.updated_at);
+    if (!title && state !== 'stopped') return null;
+    return { title, artist, state, source, updatedAt: Number.isFinite(updatedAt) ? updatedAt : NaN, receivedAt: Date.now() };
+  }
+
+  function npApply(raw) {
+    npCurrent = npNormalize(raw);
+    npRender();
+  }
+
+  function npRender() {
+    const bar = document.getElementById('npBar');
+    if (!bar) return;
+    const np = npCurrent;
+    let show = false;
+    if (np && np.title) {
+      const base = Number.isFinite(np.updatedAt) ? np.updatedAt : np.receivedAt;
+      const age = Date.now() - base;
+      if (np.state === 'playing') show = age < NP_PLAYING_STALE_MS;
+      else if (np.state === 'paused') show = age < NP_PAUSED_STALE_MS;
+    }
+    if (!show) {
+      if (npVisible) bar.hidden = true;
+      npVisible = false;
+      npRenderedKey = '';
+      return;
+    }
+    const key = [np.title, np.artist, np.state, np.source].join('\u0001');
+    if (npVisible && key === npRenderedKey) return;
+    npRenderedKey = key;
+    npVisible = true;
+    bar.hidden = false;
+    bar.classList.toggle('paused', np.state === 'paused');
+
+    const srcEl = document.getElementById('npSrc');
+    if (np.source) { srcEl.textContent = np.source; srcEl.hidden = false; }
+    else { srcEl.textContent = ''; srcEl.hidden = true; }
+    const stateEl = document.getElementById('npState');
+    if (np.state === 'paused') { stateEl.hidden = false; }
+    else { stateEl.hidden = true; }
+
+    const artEl = document.getElementById('npArtist');
+    if (np.artist) { artEl.textContent = np.artist; artEl.hidden = false; }
+    else { artEl.textContent = ''; artEl.hidden = true; }
+
+    const titleEl = document.getElementById('npTitle');
+    titleEl.classList.remove('mq');
+    titleEl.textContent = np.title;
+    titleEl.setAttribute('aria-label', np.title);
+    if (titleEl.scrollWidth > titleEl.clientWidth + 1) {
+      /* 긴 제목은 한 줄 마퀴로 양방향 스크롤 */
+      titleEl.textContent = '';
+      titleEl.classList.add('mq');
+      const track = document.createElement('span');
+      track.className = 'np-mq-track';
+      const a = document.createElement('span'); a.textContent = np.title;
+      const b = document.createElement('span'); b.textContent = np.title; b.setAttribute('aria-hidden', 'true');
+      track.append(a, b);
+      titleEl.appendChild(track);
+      const half = titleEl.scrollWidth / 2;
+      const dist = half + 22;   // 2.5em 간격의 절반 보정
+      track.style.setProperty('--np-dur', Math.max(8, Math.min(24, dist / 45)).toFixed(2) + 's');
+    }
+  }
+
+  function npUrl() {
+    const sep = calApi.includes('?') ? '&' : '?';
+    return calApi + sep + 'token=' + encodeURIComponent(calToken) + '&action=now_playing';
+  }
+
+  async function fetchNowPlaying() {
+    if (!calApi || demoMusic || npInFlight) return;
+    npInFlight = true;
+    const ctrl = new AbortController();
+    const kill = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const r = await fetch(npUrl(), { cache: 'no-store', signal: ctrl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      let np;
+      if (d && typeof d === 'object' && !Array.isArray(d)) {
+        if ('nowPlaying' in d) np = d.nowPlaying;
+        else if (d.title != null || d.artist != null) np = d;
+        else if (d.ok === false) throw new Error('not ok');
+        else np = undefined;   // action 미지원 응답: 상태 유지
+      } else if (d === null) np = null;
+      else throw new Error('invalid');
+      if (np === undefined) { npFails++; return; }
+      npFails = 0;
+      npApply(np);
+    } catch (e) {
+      npFails++;   // 조용히 무시: 화면 경고·콘솔 출력 없음. 기존 표시는 오래되면 자동 숨김
+    } finally {
+      clearTimeout(kill);
+      npInFlight = false;
+    }
+  }
+
+  function npSchedule(delay) {
+    clearTimeout(npTimer);
+    npTimer = setTimeout(async () => {
+      await fetchNowPlaying();
+      npRender();   // 오래된 곡 자동 숨김
+      npSchedule(npFails >= 3 ? NP_POLL_SLOW_MS : NP_POLL_MS);
+    }, delay);
+  }
+
+  function npStartDemo() {
+    /* ?demo_music=1 (기본 YouTube Music) · ?demo_music=youtube — 라이브 기본 화면에는 절대 안 나옴 */
+    const src = demoMusicRaw === 'youtube' ? 'youtube' : 'ytmusic';
+    npApply({
+      title: src === 'youtube' ? '클레이 코기 산책 브이로그 (데모)' : '버터 크림 왈츠 (데모)',
+      artist: '데모 아티스트',
+      state: 'playing',
+      source: src,
+      updatedAt: Date.now()
+    });
+    setInterval(() => {
+      if (npCurrent) npCurrent.updatedAt = Date.now();   // 데모: 자동 숨김 방지
+      npRender();
+    }, NP_POLL_MS);
   }
 
   function toggleTimer() {
@@ -1370,6 +1626,12 @@
     setInterval(fetchCalendar, 300000);
   } else {
     renderTodos();
+  }
+  if (demoMusic) {
+    npStartDemo();
+  } else {
+    if (calApi) { fetchNowPlaying(); npSchedule(NP_POLL_MS); }
+    setInterval(npRender, 15000);   // 폴링 실패 중에도 오래된 곡은 자동 숨김
   }
   (async () => {
     weatherLoc = await resolveInitialWeatherLoc();
